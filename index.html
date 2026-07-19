@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#415d19">
+  <meta name="description" content="FARO: control simple de ingresos, gastos y ahorros.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FARO">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>FARO</title>
+</head>
+<body>
+  <div id="onboarding" class="overlay hidden">
+    <section class="welcome-card">
+      <img src="./icons/icon-192.png" alt="Ícono FARO" class="welcome-icon">
+      <p class="eyebrow">ILUMINÁ TUS FINANZAS</p>
+      <h1>Bienvenido a FARO</h1>
+      <p>Simplificá tus gastos y potenciá tus ahorros.</p>
+      <form id="onboardingForm">
+        <label>Tu nombre<input id="onboardingName" required maxlength="40" placeholder="Ej.: Mariela"></label>
+        <button class="btn btn-primary" type="submit">Comenzar</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <div class="app-frame">
+    <header class="app-header">
+      <div>
+        <span class="brand-mini">FARO</span>
+        <h1 id="viewTitle">Inicio</h1>
+      </div>
+      <button id="headerAction" class="icon-button" aria-label="Abrir configuración">⚙</button>
+    </header>
+
+    <main>
+      <section id="homeView" class="view active">
+        <article class="balance-card">
+          <div class="balance-top"><span>Saldo disponible</span><span aria-hidden="true">◉</span></div>
+          <strong id="mainBalance">$ 0,00</strong>
+          <div class="balance-breakdown">
+            <div><small>Ingresos</small><b id="homeIncome">$ 0,00</b></div>
+            <div><small>Gastos</small><b id="homeExpense">$ 0,00</b></div>
+            <div><small>Ahorros</small><b id="homeSaving">$ 0,00</b></div>
+          </div>
+        </article>
+
+        <div class="primary-actions">
+          <button class="action income" data-add="income"><span>＋</span><b>Nuevo<br>Ingreso</b></button>
+          <button class="action expense" data-add="expense"><span>−</span><b>Nuevo<br>Gasto</b></button>
+        </div>
+
+        <article class="card summary-card">
+          <div class="card-title"><h2>Resumen de hoy</h2><button data-go="stats">Ver detalle</button></div>
+          <div class="summary-row">
+            <div><span class="dot green"></span><small>Ingresos</small><b id="todayIncome">$ 0</b></div>
+            <div><span class="dot red"></span><small>Gastos</small><b id="todayExpense">$ 0</b></div>
+            <div><span class="dot yellow"></span><small>Ahorros</small><b id="todaySaving">$ 0</b></div>
+          </div>
+        </article>
+
+        <section>
+          <div class="section-title"><h2>Últimos movimientos</h2><button data-go="transactions">Ver todos</button></div>
+          <div id="recentList" class="transaction-list"></div>
+        </section>
+      </section>
+
+      <section id="transactionsView" class="view">
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="Buscar movimiento...">
+          <button class="filter-icon" aria-label="Filtros">⌁</button>
+        </div>
+        <div class="filter-row">
+          <select id="typeFilter"><option value="all">Tipo</option><option value="income">Ingresos</option><option value="expense">Gastos</option><option value="saving">Ahorros</option></select>
+          <select id="categoryFilter"><option value="all">Categoría</option></select>
+          <input id="dateFilter" type="date" aria-label="Fecha">
+        </div>
+        <div id="fullList" class="transaction-list large"></div>
+      </section>
+
+      <section id="statsView" class="view">
+        <div class="stats-tabs"><button class="active" data-stat-tab="category">Gastos por categoría</button><button data-stat-tab="day">Gastos por día</button></div>
+        <div class="period-label"><b>Este mes</b><span>⌄</span></div>
+        <article class="card chart-card">
+          <div id="donutWrap" class="donut-wrap">
+            <div id="donut" class="donut"><div><small>Total</small><b id="donutTotal">$ 0</b></div></div>
+            <div id="legend" class="legend"></div>
+          </div>
+          <div id="barsWrap" class="bars-wrap hidden"></div>
+        </article>
+        <article class="card expense-summary">
+          <h2>Resumen de gastos</h2>
+          <div><span>Total de gastos</span><b id="summaryTotal">$ 0</b></div>
+          <div><span>Promedio diario</span><b id="summaryAverage">$ 0</b></div>
+          <div><span>Mayor gasto</span><b id="summaryMax">$ 0</b></div>
+          <div><span>Menor gasto</span><b id="summaryMin">$ 0</b></div>
+        </article>
+      </section>
+
+      <section id="settingsView" class="view">
+        <article class="card settings-block">
+          <h2>Presupuesto mensual</h2>
+          <div class="setting-line"><span>Presupuesto</span><b id="budgetValue">$ 0</b></div>
+          <div class="setting-line"><span>Gastado</span><b id="spentValue">$ 0</b></div>
+          <div class="setting-line"><span>Restante</span><b id="remainingValue">$ 0</b></div>
+          <div class="progress"><i id="budgetProgress"></i></div>
+          <small id="budgetPercent">0%</small>
+        </article>
+
+        <article class="card settings-block">
+          <h2>Próximo gasto fijo</h2>
+          <div class="fixed-expense"><span class="round-icon purple">⌂</span><div><b id="fixedTitle">Alquiler</b><small id="fixedDate">Sin fecha</small></div><div><b id="fixedAmount">$ 0</b><small id="fixedDays">Configurar</small></div></div>
+        </article>
+
+        <article class="card settings-block options">
+          <h2>Opciones</h2>
+          <button id="editProfile"><span>⚙</span>Perfil y presupuesto<b>›</b></button>
+          <button id="addSaving"><span>★</span>Registrar ahorro<b>›</b></button>
+          <button id="addNote"><span>♢</span>Recordatorio financiero<b>›</b></button>
+        </article>
+
+        <article class="card settings-block options danger-options">
+          <h2>Datos</h2>
+          <button id="removeDemo"><span>♲</span>Eliminar datos de demostración</button>
+          <button id="deleteAll"><span>⌫</span>Borrar todos los datos</button>
+        </article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="active" data-view="home"><span>⌂</span><small>Inicio</small></button>
+      <button data-view="transactions"><span>☷</span><small>Transacciones</small></button>
+      <button data-view="stats"><span>◔</span><small>Estadísticas</small></button>
+      <button data-view="settings"><span>⚙</span><small>Configuración</small></button>
+    </nav>
+  </div>
+
+  <div id="recordModal" class="overlay hidden">
+    <section class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">NUEVO REGISTRO</span><h2 id="modalTitle">Movimiento</h2></div><button data-close class="icon-button">×</button></div>
+      <form id="recordForm">
+        <input id="recordId" type="hidden">
+        <input id="recordType" type="hidden">
+        <label>Título<input id="recordTitle" required maxlength="60"></label>
+        <label>Categoría<select id="recordCategory"></select></label>
+        <div class="two-cols"><label>Fecha<input id="recordDate" type="date" required></label><label>Hora<input id="recordTime" type="time" required></label></div>
+        <label id="amountLabel">Monto<input id="recordAmount" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+        <label>Nota<textarea id="recordNote" rows="3" maxlength="250" placeholder="Detalle opcional"></textarea></label>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="profileModal" class="overlay hidden">
+    <section class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">CONFIGURACIÓN</span><h2>Perfil y presupuesto</h2></div><button data-close-profile class="icon-button">×</button></div>
+      <form id="profileForm">
+        <label>Nombre<input id="profileName" required></label>
+        <label>Presupuesto mensual<input id="profileBudget" type="number" min="0" step="1"></label>
+        <label>Próximo gasto fijo<input id="profileFixedTitle"></label>
+        <div class="two-cols"><label>Fecha<input id="profileFixedDate" type="date"></label><label>Monto<input id="profileFixedAmount" type="number" min="0"></label></div>
+        <button class="btn btn-primary" type="submit">Guardar cambios</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="confirmModal" class="overlay hidden">
+    <section class="confirm-card"><h2 id="confirmTitle">Confirmar</h2><p id="confirmText"></p><div><button id="cancelConfirm" class="btn btn-light">Cancelar</button><button id="acceptConfirm" class="btn btn-danger">Eliminar</button></div></section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
